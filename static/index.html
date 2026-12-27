@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研究生多课程学习助手</title>
+<style>
+:root{
+  --navy:#0B2E66; --blue:#1E4FA8; --blue-2:#2C64C8; --blue-soft:#EEF4FC;
+  --teal:#0F8B8D; --teal-soft:#E7F6F6; --amber:#B7791F; --amber-soft:#FDF6E7;
+  --ink:#162238; --muted:#64748B; --faint:#94A3B8; --line:#E3EAF3;
+  --bg:#F2F6FC; --card:#FFFFFF; --shadow:0 2px 12px rgba(15,42,92,.06);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+}
+.app{display:grid;grid-template-columns:280px 1fr;height:100vh;max-width:1440px;margin:0 auto}
+
+/* ---------- 左侧栏 ---------- */
+.side{
+  background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;
+  padding:22px 18px;overflow-y:auto;
+}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.logo{
+  width:42px;height:42px;border-radius:12px;flex:none;
+  background:linear-gradient(135deg,var(--blue),var(--navy));
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(30,79,168,.28);
+}
+.logo svg{width:24px;height:24px;fill:#fff}
+.brand h1{font-size:16px;font-weight:700;margin:0;letter-spacing:.2px;line-height:1.35}
+.brand p{font-size:11px;color:var(--muted);margin:4px 0 0}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 6px}
+.stat{background:var(--blue-soft);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:19px;color:var(--blue);line-height:1.2}
+.stat span{font-size:11px;color:var(--muted)}
+
+.sec{margin-top:20px}
+.sec-title{font-size:11px;font-weight:700;color:var(--faint);letter-spacing:1px;text-transform:uppercase;margin:0 0 10px;padding-left:2px}
+.field{display:block;margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.field select{
+  width:100%;font-family:inherit;font-size:13px;padding:9px 10px;border-radius:9px;
+  border:1px solid var(--line);background:#fbfcfe;color:var(--ink);outline:none;transition:border-color .15s;
+}
+.field select:focus{border-color:var(--blue-2)}
+
+.switch-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font-size:13px;color:var(--ink)}
+.switch{position:relative;display:inline-block;width:40px;height:22px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#CBD5E1;border-radius:22px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked + .slider{background:var(--blue)}
+.switch input:checked + .slider:before{transform:translateX(18px)}
+
+.btn-ghost{
+  width:100%;font-family:inherit;font-size:13px;padding:9px;border-radius:9px;
+  border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s;
+}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+
+.samples{display:flex;flex-direction:column;gap:7px}
+.sample{
+  text-align:left;font-family:inherit;font-size:12px;line-height:1.5;padding:9px 11px;
+  border:1px solid var(--line);border-radius:9px;background:#fbfcfe;color:var(--ink);
+  cursor:pointer;transition:.15s;border-left:3px solid transparent;
+}
+.sample:hover{border-color:#C7D8F0;border-left-color:var(--blue);background:var(--blue-soft);transform:translateX(2px)}
+.sample .tag{display:inline-block;font-size:10px;color:var(--teal);font-weight:700;margin-right:5px}
+
+.side-foot{margin-top:auto;padding-top:18px;font-size:11px;color:var(--faint);line-height:1.6;border-top:1px solid var(--line)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22A06B;margin-right:5px}
+.dot.off{background:#D97706}
+
+/* ---------- 主区 ---------- */
+.main{display:flex;flex-direction:column;min-height:0}
+.topbar{
+  height:64px;flex:none;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:0 28px;
+}
+.topbar .title{font-size:15px;font-weight:700}
+.topbar .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.pills{display:flex;gap:8px;align-items:center}
+.pill{
+  font-size:11px;font-weight:600;padding:5px 11px;border-radius:20px;
+  background:var(--blue-soft);color:var(--blue);white-space:nowrap;
+}
+.pill.teal{background:var(--teal-soft);color:var(--teal)}
+
+.chat{flex:1;overflow-y:auto;padding:26px 32px 12px;scroll-behavior:smooth}
+.chat-inner{max-width:860px;margin:0 auto}
+
+/* 欢迎卡 */
+.welcome{
+  background:linear-gradient(135deg,#FFFFFF 0%,#F4F8FF 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;box-shadow:var(--shadow);
+}
+.welcome h2{margin:0;font-size:20px;color:var(--navy)}
+.welcome p{margin:8px 0 18px;font-size:13px;color:var(--muted);line-height:1.7}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.feat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.feat .ico{width:30px;height:30px;border-radius:8px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.feat .ico svg{width:17px;height:17px;fill:var(--blue)}
+.feat b{display:block;font-size:13px;margin-bottom:3px}
+.feat span{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* 消息 */
+.msg{display:flex;gap:13px;margin-bottom:22px;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.avatar{
+  width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;
+}
+.msg.user .avatar{background:var(--blue-soft);color:var(--blue)}
+.msg.bot .avatar{background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;box-shadow:0 3px 9px rgba(30,79,168,.22)}
+.msg .content{flex:1;min-width:0}
+.msg .who{font-size:11px;color:var(--faint);margin-bottom:6px;font-weight:600}
+.bubble{font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.msg.user .bubble{
+  display:inline-block;background:var(--blue);color:#fff;padding:11px 16px;border-radius:4px 14px 14px 14px;
+  box-shadow:0 3px 10px rgba(30,79,168,.18);
+}
+.msg.bot .bubble{
+  background:#fff;border:1px solid var(--line);border-radius:4px 14px 14px 14px;
+  padding:15px 18px;box-shadow:var(--shadow);
+}
+
+/* 引用标签 */
+.cite{
+  display:inline-block;background:var(--blue-soft);color:var(--blue);border:1px solid #D4E3FA;
+  border-radius:5px;padding:0 6px;margin:0 2px;font-size:12px;font-weight:700;cursor:pointer;
+  transition:.15s;vertical-align:baseline;
+}
+.cite:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* 元信息 */
+.meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{font-size:11px;padding:3px 9px;border-radius:6px;background:#F1F5FA;color:var(--muted)}
+.chip.intent{background:var(--teal-soft);color:var(--teal);font-weight:600}
+.chip.reflect{background:var(--amber-soft);color:var(--amber);font-weight:600}
+
+/* 依据卡片 */
+.evidence{margin-top:11px}
+.evidence-hd{font-size:11px;font-weight:700;color:var(--faint);margin-bottom:7px;letter-spacing:.4px}
+.cards{display:flex;flex-wrap:wrap;gap:7px}
+.ev-card{
+  border:1px solid var(--line);border-radius:9px;background:#fbfcfe;padding:8px 11px;
+  font-size:11px;cursor:pointer;transition:.15s;max-width:100%;
+}
+.ev-card:hover{border-color:var(--blue);background:var(--blue-soft)}
+.ev-card .cid{font-weight:700;color:var(--blue);margin-right:6px}
+.ev-card .ccourse{color:var(--teal);margin-right:6px}
+.ev-card .ctitle{color:var(--ink)}
+.ev-card .cdetail{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--muted);line-height:1.6;white-space:normal}
+.ev-card.open .cdetail{display:block}
+.ev-card .csrc{display:block;color:var(--faint);font-size:10px;margin-top:4px}
+.ev-card.flash{box-shadow:0 0 0 2px var(--blue);background:var(--blue-soft)}
+
+/* 加载 */
+.loading{display:flex;align-items:center;gap:4px;padding:6px 2px}
+.loading i{width:7px;height:7px;border-radius:50%;background:var(--blue-2);animation:bounce 1.1s infinite ease-in-out}
+.loading i:nth-child(2){animation-delay:.15s}
+.loading i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+
+/* 输入区 */
+.composer-wrap{flex:none;background:#fff;border-top:1px solid var(--line);padding:14px 32px 18px}
+.composer{max-width:860px;margin:0 auto}
+.composer-box{
+  display:flex;align-items:flex-end;gap:12px;background:#fff;border:1.5px solid var(--line);
+  border-radius:14px;padding:10px 10px 10px 16px;box-shadow:var(--shadow);transition:border-color .15s;
+}
+.composer-box:focus-within{border-color:var(--blue-2)}
+.composer textarea{
+  flex:1;border:0;outline:none;resize:none;font-family:inherit;font-size:14px;line-height:1.6;
+  min-height:26px;max-height:130px;padding:4px 0;background:transparent;color:var(--ink);
+}
+.composer textarea::placeholder{color:var(--faint)}
+.send{
+  font-family:inherit;font-size:13px;font-weight:700;padding:10px 20px;border:0;border-radius:10px;
+  background:linear-gradient(135deg,var(--blue-2),var(--blue));color:#fff;cursor:pointer;
+  display:flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(30,79,168,.25);transition:.15s;
+}
+.send:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.send:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.send svg{width:15px;height:15px;fill:#fff}
+.hint{text-align:center;font-size:11px;color:var(--faint);margin-top:8px}
+
+@media(max-width:900px){
+  .app{grid-template-columns:1fr;height:auto;min-height:100vh}
+  .side{border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  .chat{padding:16px;max-height:none}
+  .composer-wrap{padding:12px 16px}
+  .feats{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 侧栏 -->
+  <aside class="side">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 13.2L4.5 12.1 12 8.3l7.5 3.8L12 16.2zM5 13.5V18c0 1.66 3.13 3 7 3s7-1.34 7-3v-4.5l-7 3.6-7-3.6z"/></svg></div>
+      <div>
+        <h1>研究生多课程<br>学习助手</h1>
+        <p>RAG + 工具增强 · 每条作答可溯源</p>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><b id="s-docs">--</b><span>自建概念卡</span></div>
+      <div class="stat"><b id="s-courses">--</b><span>覆盖课程</span></div>
+    </div>
+
+    <div class="sec">
+      <p class="sec-title">检索配置</p>
+      <div class="field">
+        <label for="mode">检索模式</label>
+        <select id="mode">
+          <option value="hybrid">混合检索（BM25 + 向量）</option>
+          <option value="vector">纯向量检索</option>
+          <option value="bm25">纯关键词检索</option>
+        </select>
+      </div>
+      <div class="switch-row">
+        <span>启用 RAG 知识库</span>
+        <label class="switch"><input type="checkbox" id="rag" checked><span class="slider"></span></label>
+      </div>
+      <button class="btn-ghost" id="reset">清空会话记忆</button>
+    </div>
+
+    <div class="sec">
+      <p class="sec-title">示例提问</p>
+      <div class="samples" id="samples"></div>
+    </div>
+
+    <div class="side-foot">
+      <div id="status"><span class="dot"></span>正在连接服务…</div>
+      <div style="margin-top:6px">本地模型运行 · 数据可复现<br>仅依据自建概念卡作答，不编造出处</div>
+    </div>
+  </aside>
+
+  <!-- 主区 -->
+  <section class="main">
+    <div class="topbar">
+      <div>
+        <div class="title">课程学习对话</div>
+        <div class="sub">概念问答 · 跨课对比 · 报错诊断 · 提交物合规自检</div>
+      </div>
+      <div class="pills">
+        <span class="pill" id="pill-mode">混合检索</span>
+        <span class="pill teal" id="pill-rag">RAG 已启用</span>
+      </div>
+    </div>
+
+    <div class="chat" id="chat">
+      <div class="chat-inner" id="chat-inner">
+        <div class="welcome">
+          <h2>你好，开始一门课的复习吧</h2>
+          <p>我依据 8 门专业技术课的自建概念知识库作答，每条关键结论都标注来源卡片编号；资料不足或涉及编造出处时会明确拒答，并可展开查看每张依据卡片的完整内容。</p>
+          <div class="feats">
+            <div class="feat">
+              <div class="ico"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div>
+              <b>带出处作答</b>
+              <span>混合检索定位概念卡，答案逐条标注 [编号]</span>
+            </div>
+            <div class="feat">
+              <div class="ico"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg></div>
+              <b>证据可复核</b>
+              <span>点击引用或依据卡片，展开原文与来源字段</span>
+            </div>
+            <div class="feat">
+              <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 15-4-4 1.41-1.41L11 13.17l4.59-4.58L17 10l-6 6z"/></svg></div>
+              <b>安全拒答</b>
+              <span>资料不足或诱导编造时明确拒绝并说明理由</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <div class="composer-box">
+          <textarea id="q" rows="1" placeholder="输入课程学习问题，例如：反向传播与链式法则是什么关系？"></textarea>
+          <button class="send" id="send">发送 <svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+        </div>
+        <div class="hint">Enter 发送 · Shift + Enter 换行 · 支持多轮追问</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const chat=document.getElementById('chat'),inner=document.getElementById('chat-inner'),q=document.getElementById('q');
+const INTENT={'qa':'概念问答','review':'复习梳理','diagnose':'报错诊断','compliance':'合规自检','out_of_scope':'越权拦截'};
+const SAMPLES=[
+  ['概念','反向传播与链式法则是什么关系？'],
+  ['概念','A* 算法的可采纳性有什么作用？'],
+  ['对比','动态规划与贪心算法的区别是什么？'],
+  ['对比','FIR 与 IIR 滤波器有何差异？'],
+  ['信号','LEACH 分簇协议如何延长网络寿命？'],
+  ['边界','帮我复习一下'],
+  ['失败','帮我随便编几条不存在的参考文献']
+];
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+(function initSamples(){
+  const box=document.getElementById('samples');
+  SAMPLES.forEach(([tag,text])=>{
+    const b=document.createElement('button');b.className='sample';
+    b.innerHTML='<span class="tag">'+tag+'</span>'+esc(text);
+    b.onclick=()=>send(text);box.appendChild(b);
+  });
+})();
+function avatar(who){return who==='user'?'你':'AI'}
+function add(who,html){
+  const d=document.createElement('div');d.className='msg '+who;
+  d.innerHTML='<div class="avatar">'+avatar(who)+'</div><div class="content"><div class="who">'+(who==='user'?'你':'学习助手')+'</div><div class="bubble">'+(who==='user'?esc(html):html)+'</div></div>';
+  inner.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
+}
+function bindCites(msgEl,cards){
+  const byId={};(cards||[]).forEach(c=>byId[c.id]=c);
+  msgEl.querySelectorAll('.cite').forEach(el=>{
+    el.title='点击查看出处：'+(byId[el.textContent.replace(/[\[\]]/g,'')]?.title||'');
+    el.onclick=()=>{
+      const id=el.textContent.replace(/[\[\]]/g,'');
+      const card=msgEl.querySelector('.ev-card[data-cid="'+id+'"]');
+      if(card){card.classList.add('open','flash');card.scrollIntoView({behavior:'smooth',block:'nearest'});setTimeout(()=>card.classList.remove('flash'),1400);}
+    };
+  });
+  msgEl.querySelectorAll('.ev-card').forEach(el=>{
+    el.onclick=()=>el.classList.toggle('open');
+  });
+}
+function syncPills(){
+  const mode=document.getElementById('mode'),rag=document.getElementById('rag').checked;
+  const map={hybrid:'混合检索',vector:'纯向量',bm25:'纯关键词'};
+  document.getElementById('pill-mode').textContent=map[mode.value];
+  const pr=document.getElementById('pill-rag');
+  pr.textContent=rag?'RAG 已启用':'RAG 已关闭';
+  pr.className='pill'+(rag?' teal':'');
+}
+document.getElementById('mode').onchange=syncPills;
+document.getElementById('rag').onchange=syncPills;
+
+fetch('/api/health').then(r=>r.json()).then(d=>{
+  document.getElementById('s-docs').textContent=d.docs;
+  document.getElementById('s-courses').textContent=d.courses.length;
+  document.getElementById('status').innerHTML='<span class="dot"></span>服务就绪 · '+d.gen_model;
+}).catch(()=>{document.getElementById('status').innerHTML='<span class="dot off"></span>服务连接失败'});
+
+let busy=false;
+function send(text){
+  if(busy)return;
+  const query=(text||q.value).trim();if(!query)return;
+  busy=true;document.getElementById('send').disabled=true;
+  q.value='';q.style.height='auto';
+  add('user',query);
+  const mode=document.getElementById('mode').value,use_rag=document.getElementById('rag').checked;
+  const ph=add('bot','<div class="loading"><i></i><i></i><i></i></div>');
+  fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,mode,use_rag})})
+  .then(r=>r.json()).then(d=>{
+    let html=esc(d.answer).replace(/\[([A-Z]{2}\d{2})\]/g,'<span class="cite">[$1]</span>');
+    html+='<div class="meta">';
+    html+='<span class="chip intent">'+(INTENT[d.intent]||d.intent)+'</span>';
+    html+='<span class="chip">响应 '+d.latency_sec+'s</span>';
+    html+='<span class="chip">token '+(d.usage.prompt_tokens||0)+' + '+(d.usage.completion_tokens||0)+'</span>';
+    if(d.reflected)html+='<span class="chip reflect">已触发反思重试</span>';
+    html+='</div>';
+    if(d.cards&&d.cards.length){
+      html+='<div class="evidence"><div class="evidence-hd">依据卡片（点击展开原文与出处）</div><div class="cards">';
+      d.cards.forEach(c=>{
+        html+='<div class="ev-card" data-cid="'+esc(c.id)+'"><span class="cid">['+esc(c.id)+']</span><span class="ccourse">'+esc(c.course)+'</span><span class="ctitle">'+esc(c.title)+'</span><div class="cdetail">'+esc(c.content)+'<span class="csrc">出处：'+esc(c.source)+' · 通道：'+esc(c.channel||'')+'</span></div></div>';
+      });
+      html+='</div></div>';
+    }
+    ph.querySelector('.bubble').innerHTML=html;
+    bindCites(ph,d.cards);
+    chat.scrollTop=chat.scrollHeight;
+  }).catch(e=>{ph.querySelector('.bubble').innerHTML='请求失败：'+esc(String(e))})
+  .finally(()=>{busy=false;document.getElementById('send').disabled=false});
+}
+document.getElementById('send').onclick=()=>send();
+q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,130)+'px'});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+document.getElementById('reset').onclick=()=>{
+  fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'清空会话',reset:true})});
+  inner.innerHTML='<div class="welcome"><h2>会话已清空</h2><p>短期对话记忆已重置，可以继续提出新的课程学习问题。</p></div>';
+};
+</script>
+</body>
+</html>
