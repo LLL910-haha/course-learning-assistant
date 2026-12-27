@@ -128,8 +128,24 @@ body{
 }
 .msg.bot .bubble{
   background:#fff;border:1px solid var(--line);border-radius:4px 14px 14px 14px;
-  padding:15px 18px;box-shadow:var(--shadow);
+  padding:15px 18px;box-shadow:var(--shadow);white-space:normal;
 }
+
+/* 富文本渲染 */
+.md-h{
+  font-size:15px;font-weight:700;color:var(--navy);margin:14px 0 8px;
+  padding:6px 0 6px 11px;border-left:3px solid var(--blue);
+  background:linear-gradient(90deg,var(--blue-soft),transparent);
+  line-height:1.45;border-radius:0 6px 6px 0;
+}
+.md-h:first-child{margin-top:0}
+.md-p{margin:6px 0;line-height:1.8}
+.md-li{position:relative;padding-left:17px;margin:5px 0;line-height:1.78}
+.md-li:before{content:"";position:absolute;left:3px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--blue-2)}
+.md-li.l2{margin-left:20px}
+.md-li.l2:before{background:var(--teal);width:4px;height:4px;top:12px}
+.md-li strong{color:var(--navy);font-weight:700}
+.md-math{font-family:"Cambria Math","Times New Roman",serif;background:var(--blue-soft);color:#0E3F8C;padding:0 4px;border-radius:4px;letter-spacing:.2px}
 
 /* 引用标签 */
 .cite{
@@ -310,6 +326,44 @@ const SAMPLES=[
   ['失败','帮我随便编几条不存在的参考文献']
 ];
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function mathText(s){
+  return s
+    .replace(/\\(Omega|omega)/g,'Ω').replace(/\\(Theta|theta)/g,'Θ')
+    .replace(/\\(Sigma|sigma)/g,'Σ').replace(/\\(Delta|delta)/g,'Δ')
+    .replace(/\\infty/g,'∞').replace(/\\(to|rightarrow|Rightarrow)/g,'→')
+    .replace(/\\(le|leq)/g,'≤').replace(/\\(ge|geq)/g,'≥').replace(/\\times/g,'×')
+    .replace(/\\(log|ln|max|min|arg)/g,'$1')
+    .replace(/\\,/g,' ').replace(/\\;/g,' ').replace(/\\ /g,' ')
+    .replace(/\^\{?([^{}^$]+)\}?/g,'^$1').replace(/_\{?([^{}_$]+)\}?/g,'_$1')
+    .replace(/\\([A-Za-z])/g,'$1');
+}
+function inline(s){
+  let x=esc(s);
+  x=x.replace(/\$([^$]+)\$/g,(_,m)=>'<span class="md-math">'+mathText(m)+'</span>');
+  x=x.replace(/\*\*\*([^*]+)\*\*\*/g,'<strong>$1</strong>')
+     .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  x=x.replace(/`([^`]+)`/g,'<code>$1</code>');
+  x=x.replace(/\[([A-Z]{2}\d{2})\]/g,'<span class="cite">[$1]</span>');
+  return x;
+}
+function renderAnswer(raw){
+  const lines=(raw||'').replace(/\r/g,'').split('\n');
+  let out='';
+  for(const ln of lines){
+    const t=ln.trimEnd();
+    if(!t.trim()) continue;
+    let m;
+    if((m=t.match(/^\s*#{1,4}\s+(.+)$/))){
+      out+='<div class="md-h">'+inline(m[1])+'</div>';
+    } else if((m=t.match(/^(\s*)[*+-]\s+(.+)$/))){
+      const lvl=m[1].length>=2?' l2':'';
+      out+='<div class="md-li'+lvl+'">'+inline(m[2])+'</div>';
+    } else {
+      out+='<p class="md-p">'+inline(t.trim())+'</p>';
+    }
+  }
+  return out;
+}
 (function initSamples(){
   const box=document.getElementById('samples');
   SAMPLES.forEach(([tag,text])=>{
@@ -366,7 +420,7 @@ function send(text){
   const ph=add('bot','<div class="loading"><i></i><i></i><i></i></div>');
   fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,mode,use_rag})})
   .then(r=>r.json()).then(d=>{
-    let html=esc(d.answer).replace(/\[([A-Z]{2}\d{2})\]/g,'<span class="cite">[$1]</span>');
+    let html=renderAnswer(d.answer);
     html+='<div class="meta">';
     html+='<span class="chip intent">'+(INTENT[d.intent]||d.intent)+'</span>';
     html+='<span class="chip">响应 '+d.latency_sec+'s</span>';
